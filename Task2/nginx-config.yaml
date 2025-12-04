@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  nginx.conf: |
+    worker_processes 2;  # Больше воркеров = больше памяти
+    events {
+        worker_connections 1024;  # Много соединений
+    }
+    http {
+        # Кэшируем ВСЁ в памяти
+        proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=my_cache:100m inactive=60m;
+        proxy_cache_key "$scheme$request_method$host$request_uri";
+    
+        server {
+            listen 80;
+    
+            location / {
+                # Возвращаем большой файл
+                root /usr/share/nginx/html;
+                index bigfile.html;
+    
+                # Добавляем заголовки для потребления памяти
+                add_header X-Cache-Status $upstream_cache_status;
+                add_header Content-Length 10485760;  # 10MB
+            }
+    
+            location /heavy {
+                # Эндпоинт который потребляет много памяти
+                proxy_cache my_cache;
+                proxy_cache_valid 200 60m;
+                proxy_pass http://127.0.0.1:80/;
+            }
+        }
+    }
