@@ -1,0 +1,33 @@
+# Тип клиента
+type Client {
+  id: ID!
+  name: String!
+  age: Int
+
+  # Вложенные данные — загружаются по запросу
+  documents: [Document!]!
+  relatives: [Relative!]!
+}
+
+# Тип документа
+type Document {
+  id: ID!
+  type: String!
+  number: String!
+  issueDate: String
+  expiryDate: String
+}
+
+# Тип родственника
+type Relative {
+  id: ID!
+  relationType: String!
+  name: String!
+  age: Int
+}
+
+# Корневой Query
+type Query {
+  # Получить клиента по ID с гибким выбором полей
+  client(id: ID!): Client
+}
